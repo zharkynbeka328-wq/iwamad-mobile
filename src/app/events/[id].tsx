@@ -2,16 +2,17 @@ import { Link, useLocalSearchParams } from 'expo-router';
 import {
   ActivityIndicator,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { useEvents } from '../../hooks/useEvents';
 import { HolidayNote } from '../../components/HolidayNote';
+import ChatPanel from '../../components/ChatPanel';
 
 export default function EventDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-
   const { data, isPending, isError, error, refetch } = useEvents();
 
   if (isPending) {
@@ -50,26 +51,33 @@ export default function EventDetailsScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
       <Text style={styles.title}>{event.title}</Text>
       <Text style={styles.info}>Date: {event.date}</Text>
       <HolidayNote date={event.date} />
       <Text style={styles.info}>Place: {event.place}</Text>
       <Text style={styles.info}>Available seats: {event.seats}</Text>
 
+      <ChatPanel eventId={event.id} eventTitle={event.title} />
+
       <Link href="/events" style={styles.link}>
         Back to events
       </Link>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  scroll: {
     flex: 1,
     backgroundColor: '#F5F5F5',
+  },
+  container: {
     padding: 24,
-    justifyContent: 'center',
     gap: 12,
   },
   title: {
