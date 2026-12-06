@@ -11,6 +11,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Hello, World!</Text>
+
       <Text style={styles.name}>
         Zharkynbek Akmaral Tolenbekkyzy
       </Text>
@@ -24,12 +25,21 @@ export default function HomeScreen() {
 
       <Text style={styles.likes}>Likes: {likes}</Text>
 
-      <Pressable
-        style={styles.eventsButton}
-        onPress={() => router.push('/events')}
-      >
-        <Text style={styles.buttonText}>Events</Text>
-      </Pressable>
+      <View style={styles.navigation}>
+        <Pressable
+          style={styles.eventsButton}
+          onPress={() => router.push('/events')}
+        >
+          <Text style={styles.buttonText}>Events</Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.accountButton}
+          onPress={() => router.push('/account')}
+        >
+          <Text style={styles.buttonText}>Account</Text>
+        </Pressable>
+      </View>
 
       <StatusBar style="auto" />
     </View>
@@ -59,11 +69,25 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 8,
   },
+  navigation: {
+    flexDirection: 'row',
+    gap: 12,
+  },
   eventsButton: {
     backgroundColor: '#252B38',
-    paddingHorizontal: 36,
+    paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  accountButton: {
+    backgroundColor: '#2450D8',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 8,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   buttonText: {
     color: '#fff',

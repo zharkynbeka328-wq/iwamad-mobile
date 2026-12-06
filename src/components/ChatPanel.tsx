@@ -1,15 +1,16 @@
+
 import { useEffect, useState } from 'react';
 import {
   View,
   Text,
   TextInput,
   Pressable,
-  FlatList,
   StyleSheet,
 } from 'react-native';
+import { router } from 'expo-router';
 import { useChat } from '../hooks/useChat';
+import { useAuth } from '../context/AuthContext';
 import { sendMessage } from '../lib/chat';
-import { requestNotificationPermission } from '../lib/notifications';
 import { requestNotificationPermission } from '../lib/notifications';
 
 type Props = {
@@ -19,11 +20,8 @@ type Props = {
 
 export default function ChatPanel({ eventId, eventTitle }: Props) {
   const { messages, status } = useChat(eventId, eventTitle);
+  const { user } = useAuth();
   const [text, setText] = useState('');
-
-  useEffect(() => {
-    void requestNotificationPermission();
-  }, []);
 
   useEffect(() => {
     void requestNotificationPermission();
@@ -31,7 +29,8 @@ export default function ChatPanel({ eventId, eventTitle }: Props) {
 
   async function handleSend() {
     const value = text.trim();
-    if (!value) return;
+
+    if (!value || !user) return;
 
     try {
       await sendMessage(eventId, value);
@@ -55,33 +54,45 @@ export default function ChatPanel({ eventId, eventTitle }: Props) {
           : ''}
       </Text>
 
-      <FlatList
-        data={[...messages].reverse()}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <Text style={styles.message}>
+      <View style={styles.list}>
+        {[...messages].reverse().map((item) => (
+          <Text key={item.id} style={styles.message}>
             {item.author}: {item.text}
           </Text>
-        )}
-        style={styles.list}
-      />
-
-      <View style={styles.inputRow}>
-        <TextInput
-          style={styles.input}
-          placeholder="Write a message"
-          value={text}
-          onChangeText={setText}
-          maxLength={200}
-        />
-        <Pressable
-          style={[styles.button, !text.trim() && styles.disabled]}
-          onPress={handleSend}
-          disabled={!text.trim()}
-        >
-          <Text style={styles.buttonText}>Send</Text>
-        </Pressable>
+        ))}
       </View>
+
+      {user ? (
+        <View style={styles.inputRow}>
+          <TextInput
+            style={styles.input}
+            placeholder="Write a message"
+            value={text}
+            onChangeText={setText}
+            maxLength={200}
+          />
+
+          <Pressable
+            style={[
+              styles.button,
+              !text.trim() && styles.disabled,
+            ]}
+            onPress={handleSend}
+            disabled={!text.trim()}
+          >
+            <Text style={styles.buttonText}>Send</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable
+          style={styles.signInButton}
+          onPress={() => router.push('/login')}
+        >
+          <Text style={styles.buttonText}>
+            Sign in to chat
+          </Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -103,7 +114,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   list: {
-    maxHeight: 220,
+    gap: 4,
   },
   message: {
     paddingVertical: 6,
@@ -129,6 +140,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     justifyContent: 'center',
     minHeight: 44,
+  },
+  signInButton: {
+    backgroundColor: '#2563eb',
+    borderRadius: 8,
+    minHeight: 48,
+    marginTop: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   disabled: {
     opacity: 0.4,
