@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -17,6 +16,17 @@ import { EventRow } from '../../components/EventRow';
 export default function EventsScreen() {
   const [search, setSearch] = useState('');
   const { savedIds, toggleSaved } = useSavedIds();
+
+  const handlePress = useCallback((id: number) => {
+    router.push({
+      pathname: '/events/[id]',
+      params: { id: String(id) },
+    });
+  }, []);
+
+  const handleToggleSaved = useCallback((id: number) => {
+    toggleSaved(id);
+  }, [toggleSaved]);
 
   const {
     data,
@@ -83,6 +93,7 @@ export default function EventsScreen() {
 
       <FlatList
         data={filteredEvents}
+        extraData={savedIds}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
         refreshing={isRefetching}
@@ -92,18 +103,14 @@ export default function EventsScreen() {
         }
         renderItem={({ item }) => (
           <EventRow
+            id={item.id}
             title={item.title}
             date={item.date}
             place={item.place}
             seats={item.seats}
             saved={savedIds.includes(item.id)}
-            onPress={() =>
-              router.push({
-                pathname: '/events/[id]',
-                params: { id: String(item.id) },
-              })
-            }
-            onToggleSaved={() => toggleSaved(item.id)}
+            onPress={handlePress}
+            onToggleSaved={handleToggleSaved}
           />
         )}
       />

@@ -1,4 +1,4 @@
-
+import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, {
@@ -9,16 +9,18 @@ import Animated, {
 } from 'react-native-reanimated';
 
 type Props = {
+  id: number;
   title: string;
   date: string;
   place: string;
   seats: number;
   saved: boolean;
-  onPress: () => void;
-  onToggleSaved: () => void;
+  onPress: (id: number) => void;
+  onToggleSaved: (id: number) => void;
 };
 
-export function EventRow({
+export const EventRow = memo(function EventRow({
+  id,
   title,
   date,
   place,
@@ -27,6 +29,7 @@ export function EventRow({
   onPress,
   onToggleSaved,
 }: Props) {
+
   return (
     <Animated.View
       entering={FadeIn}
@@ -39,7 +42,7 @@ export function EventRow({
         renderRightActions={(_progress, _translation, swipeable) => (
           <Pressable
             onPress={() => {
-              onToggleSaved();
+              onToggleSaved(id);
               swipeable.close();
             }}
             style={styles.action}
@@ -55,8 +58,8 @@ export function EventRow({
             styles.eventCard,
             pressed && styles.pressedCard,
           ]}
-          onPress={onPress}
-          onLongPress={onToggleSaved}
+          onPress={() => onPress(id)}
+          onLongPress={() => onToggleSaved(id)}
           delayLongPress={500}
         >
           <View style={styles.cardHeader}>
@@ -79,7 +82,7 @@ export function EventRow({
       </Swipeable>
     </Animated.View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   eventCard: {
