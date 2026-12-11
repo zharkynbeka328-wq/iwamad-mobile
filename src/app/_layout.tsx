@@ -3,7 +3,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { Stack } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-const intentionalError: number = "broken";
+
 const queryClient = new QueryClient();
 
 export default function RootLayout() {
